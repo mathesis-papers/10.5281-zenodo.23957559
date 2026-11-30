@@ -1,0 +1,10 @@
+{
+  "schema": "mathesis.collection-history.v1",
+  "sha256": {
+    "versions/v2/publication/paper.json": "2f402b9e681ef3be67fc1a87ec5c6253230af06ab6ced6ee55956bd72ed33cf8",
+    "versions/v2/publication/paper.pdf": "332a6641a91997beec7ab6360a0779fbce5133d7dcc8517bbce4490154b79aff",
+    "versions/v2/publication/source.archive": "f84d29a7bc1570d7d681c23cd28833eb7f96acc428627fc4affd04629f158638"
+  },
+  "source_commit": "eb60a9fadf7b683db08319f342748b1693994c05",
+  "work": "chen-chen-step-m-eulerian-parity-positivity"
+}
