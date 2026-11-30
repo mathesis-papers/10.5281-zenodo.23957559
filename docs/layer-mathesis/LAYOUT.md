@@ -1,12 +1,12 @@
 # Mathesis paper repository layout
 
-This is the single layout contract, enforced by `scripts/paper.py check` in the
+This is the single layout contract, enforced by `mathesis check` in the
 layer consistency workflow. A selected paper has exactly four zones:
 
 | Zone | Paths | Writer |
 |---|---|---|
-| 1 · Paper record | `paper.json`, `CITATION.cff`, `paper.pdf`, `manuscript/`, `formalization/nodes.json`, `LICENSES/`, `.mathesis/` | The Mathesis publisher imports frozen files. `.mathesis/generated.json` is the unchanged catalog manifest; `.mathesis/book.json` is the integration mapping. Paper-sync maintains the sole statement comparison record, either `.mathesis/REVIEW.md` or `.mathesis/review.json`. |
-| 2 · Content | Exactly `books/<slug>/`: `book.toml`, `zh/`, `en/`, `figures/`, `viz/`, `slides/`, `assets/` | Author or preparing agent. The slug is `paper.json`'s work id. A shorter slug requires a nonempty `short_slug_reason` in the book mapping. Persist empty media directories with `.gitkeep`, as fill does. |
+| 1 · Paper record | `paper.json`, `CITATION.cff`, `paper.pdf`, `source.archive`, `manuscript/`, `formalization/nodes.json`, `LICENSES/`, `.mathesis/`, optional `versions/` | The Mathesis publisher imports frozen files. `.mathesis/generated.json` is the unchanged catalog manifest; `.mathesis/book.json` is the integration mapping. Paper-sync maintains the sole statement comparison record, either `.mathesis/REVIEW.md` or `.mathesis/review.json`. A migrated collection retains immutable version snapshots with the separate collection-history inventory described below. |
+| 2 · Content | Exactly `books/<slug>/`: `book.toml`, `zh/`, `en/`, `figures/`, `viz/`, `films/`, `slides/`, `assets/` | Author or preparing agent. The slug is `paper.json`'s work id. A shorter slug requires a nonempty `short_slug_reason` in the book mapping. Persist empty media directories with `.gitkeep`, as fill does. |
 | 3 · Machinery | Upstream `template.toml` managed paths and installed layer managed paths | Template/layer maintainers, through `tbook template update`. Excluded namespaces are not permission to add local files: `docs/project/` and local skills are outside this layout. Managed files must be listed in the corresponding template manifest. |
 | 4 · Repository front | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, `PROJECT.md`, `site.toml`, `trureturing.lock.json`, `template.d/` | Publisher generates the README; maintainers configure the remaining front through the existing publisher/template interfaces. `template.d/` contains only installed layer configurations and manifests. |
 
@@ -23,7 +23,18 @@ links to this contract; `fill` replaces it with the selected paper's front.
 Every frozen record file must be listed in `.mathesis/generated.json` and match
 its SHA-256. The manifest cannot claim content, machinery or arbitrary paths.
 Only the manifest itself, book mapping and one comparison record are additional
-record files. Never rehash frozen files to bless local edits.
+record files, plus the publisher's optional `.mathesis/collection-history.json`
+when migrating an existing collection. Never rehash frozen files to bless local edits.
+
+The collection-history record has schema `mathesis.collection-history.v1`, the
+same `work`, the full original `source_commit` and a `sha256` map for every
+retained `versions/vN/` file. These are the collection publisher's existing
+snapshots, preserved byte for byte. They may include original PDF and source
+archives; they cannot contain symlinks or unlisted additions. The layer checks
+their inventory separately from the current paper projection and copies them
+unchanged to the same public version URLs. The original root PDF/source links
+and language reading addresses are retained too. Historical files never
+establish current claim coverage, new receipts or leaderboard credit.
 
 The catalog currently hashes its minimal `README.md` too. Preserve those bytes
 as the README prefix, then append the deterministic layer repository guide.
@@ -31,7 +42,7 @@ as the README prefix, then append the deterministic layer repository guide.
 guide against its generator. The guide supplies site and per-language reading
 links, source slides and visualizations, comparison/status links and this zone
 map. The catalog prefix retains title, original authors, abstract, DOI, licence,
-Mathesis page and public formalization status. `paper.py front` refreshes only
+Mathesis page and public formalization status. `mathesis front` refreshes only
 the generated front. Zenodo preparation exports the original catalog prefix,
 so the frozen upload bytes continue to match the catalog manifest.
 
@@ -54,7 +65,7 @@ and frozen publisher imports may have historical names such as `evidence.py` or
 built-output limits still apply to machinery. Author figure generators and
 their canonical SVGs are content, as required by upstream; rendered PDF/EPUB,
 video, archives and presentation binaries are outputs. No file may exceed
-2 MiB, except `paper.pdf` and frozen files under `manuscript/`.
+2 MiB, except `paper.pdf`, `source.archive` and frozen files under `manuscript/`.
 
 ## Upgrades and migration to 0.5.0
 
@@ -67,9 +78,9 @@ in upstream §6 addresses git merges, which bring every template file across;
 that mechanism is not used for Mathesis papers. Tests exercise a real local
 template update to ensure an absent example remains absent.
 
-The 0.5.0 migration previews `paper.py tidy --dry-run` and refreshes the front;
+The 0.5.0 migration previews `mathesis tidy --dry-run` and refreshes the front;
 it does not silently remove repository-owned work during a template update.
-Run `paper.py tidy --apply` once to move violations into a newly created archive
+Run `mathesis tidy --apply` once to move violations into a newly created archive
 **outside** the repository (or choose an external `--archive`). Dry-run writes
 nothing. Both modes show the same plan. Tidy preserves the selected book and
 all paper-record files, even when they violate a rule, and reports the repairs
@@ -87,13 +98,14 @@ The checker reads this JSON block; do not duplicate these lists in code.
 
 ```json
 {
-  "record_files": ["paper.json", "CITATION.cff", "paper.pdf", "formalization/nodes.json"],
+  "record_files": ["paper.json", "CITATION.cff", "paper.pdf", "source.archive", "formalization/nodes.json"],
   "record_directories": ["manuscript", "LICENSES"],
-  "record_metadata": [".mathesis/generated.json", ".mathesis/book.json", ".mathesis/REVIEW.md", ".mathesis/review.json"],
+  "history_directories": ["versions"],
+  "record_metadata": [".mathesis/generated.json", ".mathesis/book.json", ".mathesis/REVIEW.md", ".mathesis/review.json", ".mathesis/collection-history.json"],
   "catalog_front": ["README.md", "CHANGELOG.md", "CONTRIBUTING.md"],
   "front": ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "PROJECT.md", "site.toml", "trureturing.lock.json", "template.d"],
-  "content": ["book.toml", "zh", "en", "figures", "viz", "slides", "assets"],
-  "empty_media": ["figures", "viz", "slides", "assets"],
+  "content": ["book.toml", "zh", "en", "figures", "viz", "films", "slides", "assets"],
+  "empty_media": ["figures", "viz", "films", "slides", "assets"],
   "forbidden_directories": ["docs/project", "validation", "evidence", "artifacts", "logs", "handoffs", "run-records", "__pycache__"],
   "forbidden_filenames": ["*.log", "*.jsonl", "*.pyc", "*.tmp", "*.bak", "*.template-new", "*handoff*", "validation-*", "validation_*", "validation.*", "evidence-*", "evidence_*", "evidence.*", "run-record*", "run_record*", "one-off*", "one_off*", "prepare-*.py", "audit-*.py"],
   "built_suffixes": [".pdf", ".epub", ".pptx", ".mp4", ".mov", ".zip", ".tar", ".gz", ".tgz", ".aux", ".toc", ".synctex"],
