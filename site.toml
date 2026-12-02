@@ -1,7 +1,7 @@
 [site]
 post_build = ["bash", "-c", '''if [ -f docs/layer-mathesis/mathesis ]; then exec bash docs/layer-mathesis/mathesis site; else printf '%s\n' 'Mathesis post-build skipped: layer launcher is absent from repository being built'; fi''']
 repo = "mathesis-papers/chen-chen-step-m-eulerian-parity-positivity"
-base_url = "https://papers.trureturing.org/10.5281-zenodo.23957559/"
+base_url = "https://papers.trureturing.org/10.5281-zenodo.23957559-proof-of-chen-and-chen-s-parity-positivity-conjectures-oeis-a392664-a392666/"
 languages = ["zh", "en"]
 [site.title]
 zh = "Chen 和 Chen 的奇偶正性猜想的证明：OEIS A392664–A392666 的 COMMENTS 及猜想 2（第 1 页）"
